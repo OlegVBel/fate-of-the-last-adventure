@@ -32,7 +32,6 @@ export class MenuScene extends Phaser.Scene {
     btnBg.on('pointerover', () => btnBg.setFillStyle(0xff6680));
     btnBg.on('pointerout', () => btnBg.setFillStyle(0xe94560));
     btnBg.on('pointerdown', () => {
-      void btnText;
       this.scene.start('ClassSelectScene');
     });
 

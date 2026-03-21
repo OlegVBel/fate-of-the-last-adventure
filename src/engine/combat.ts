@@ -32,8 +32,6 @@ export class CombatEngine {
 
   playerBlock(player: PlayerState, enemy: EnemyState): CombatResult {
     this.playerBlocking = true;
-    void player;
-    void enemy;
     return this._makeResult('You brace for impact (blocking)!', 0, 0, true, player, enemy);
   }
 

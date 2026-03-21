@@ -27,8 +27,7 @@ export class EventEngine {
     }
   }
 
-  private _mysteriousChest(roll: number, player: PlayerState): EventResult {
-    void player;
+  private _mysteriousChest(roll: number, _player: PlayerState): EventResult {
     if (roll === 1) return { message: 'TRAP! The chest explodes! -5 HP', goldChange: 0, hpChange: -5 };
     if (roll <= 3) return { message: 'The chest is empty.', goldChange: 0, hpChange: 0 };
     if (roll <= 5) return { message: 'You find gold! +10 gold', goldChange: 10, hpChange: 0 };

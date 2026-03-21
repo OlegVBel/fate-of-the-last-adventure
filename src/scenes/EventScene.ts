@@ -44,8 +44,7 @@ export class EventScene extends Phaser.Scene {
     this.showEvent(event, width, height);
   }
 
-  private showTreasure(width: number, height: number): void {
-    void height;
+  private showTreasure(width: number, _height: number): void {
 
     this.add.text(width / 2, 80, '★ Treasure Room ★', { fontSize: '28px', color: '#ffd700', fontStyle: 'bold' }).setOrigin(0.5);
     this.add.text(width / 2, 130, 'You found a treasure chest!', { fontSize: '18px', color: '#eeeeee' }).setOrigin(0.5);
@@ -74,8 +73,7 @@ export class EventScene extends Phaser.Scene {
     }
   }
 
-  private showEvent(event: typeof EVENTS[0], width: number, height: number): void {
-    void height;
+  private showEvent(event: typeof EVENTS[0], width: number, _height: number): void {
 
     this.add.text(width / 2, 80, event.name, { fontSize: '26px', color: '#e94560', fontStyle: 'bold' }).setOrigin(0.5);
     this.add.text(width / 2, 140, event.description, {

@@ -70,8 +70,7 @@ export class MapScene extends Phaser.Scene {
 
       // Connecting line
       if (i < totalRooms - 1) {
-        const line = this.add.rectangle(x + spacing / 2, roomY, spacing - roomW + 10, 4, 0x334466);
-        void line;
+        this.add.rectangle(x + spacing / 2, roomY, spacing - roomW + 10, 4, 0x334466);
       }
 
       const isCurrentRoom = i === this.currentRoom;
