@@ -1,6 +1,6 @@
 import { Item } from '../content/items';
 
-export interface PlayerState {
+export class Player {
   className: string;
   hp: number;
   maxHp: number;
@@ -13,16 +13,69 @@ export interface PlayerState {
   luckyRingBonus: number;
   dodgeBonus: number;
   hasElixir: boolean;
+
+  constructor(
+    className: string,
+    hp: number,
+    maxHp: number,
+    baseDamage: number,
+    baseBlock: number,
+  ) {
+    this.className = className;
+    this.hp = hp;
+    this.maxHp = maxHp;
+    this.baseDamage = baseDamage;
+    this.baseBlock = baseBlock;
+    this.gold = 0;
+    this.items = [];
+    this.diceUsed = false;
+    this.poisoned = false;
+    this.luckyRingBonus = 0;
+    this.dodgeBonus = 0;
+    this.hasElixir = false;
+  }
+
+  takeDamage(amount: number): void {
+    this.hp = Math.max(0, this.hp - amount);
+  }
+
+  heal(amount: number): void {
+    this.hp = Math.min(this.maxHp, this.hp + amount);
+  }
+
+  addGold(amount: number): void {
+    this.gold = Math.max(0, this.gold + amount);
+  }
+
+  addItem(item: Item): void {
+    item.effect(this);
+    this.items.push(item);
+  }
+
+  applyPoison(): void {
+    this.takeDamage(1);
+  }
+
+  isAlive(): boolean {
+    return this.hp > 0;
+  }
+
+  resetForBattle(): void {
+    this.diceUsed = false;
+  }
 }
 
-export function createPlayer(className: string): PlayerState {
+/** Backward-compatible alias used by scenes. */
+export type PlayerState = Player;
+
+export function createPlayer(className: string): Player {
   switch (className) {
     case 'Fighter':
-      return { className, hp: 30, maxHp: 30, baseDamage: 6, baseBlock: 3, gold: 0, items: [], diceUsed: false, poisoned: false, luckyRingBonus: 0, dodgeBonus: 0, hasElixir: false };
+      return new Player(className, 30, 30, 6, 3);
     case 'Rogue':
-      return { className, hp: 22, maxHp: 22, baseDamage: 5, baseBlock: 2, gold: 0, items: [], diceUsed: false, poisoned: false, luckyRingBonus: 0, dodgeBonus: 0, hasElixir: false };
+      return new Player(className, 22, 22, 5, 2);
     case 'Mage':
     default:
-      return { className, hp: 15, maxHp: 15, baseDamage: 8, baseBlock: 1, gold: 0, items: [], diceUsed: false, poisoned: false, luckyRingBonus: 0, dodgeBonus: 0, hasElixir: false };
+      return new Player(className, 15, 15, 8, 1);
   }
 }

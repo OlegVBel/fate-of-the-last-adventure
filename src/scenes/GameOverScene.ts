@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { PlayerState } from '../entities/player';
+import { Player } from '../entities/player';
 
 interface GameOverData {
   won: boolean;
-  player: PlayerState;
+  player: Player;
 }
 
 export class GameOverScene extends Phaser.Scene {

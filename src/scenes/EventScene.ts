@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PlayerState } from '../entities/player';
+import { Player } from '../entities/player';
 import { EVENTS, getRandomEvent } from '../content/events';
 import { EventEngine } from '../engine/event';
 import { DiceEngine } from '../engine/dice';
@@ -11,7 +11,7 @@ interface RoomDef {
 }
 
 export class EventScene extends Phaser.Scene {
-  private player!: PlayerState;
+  private player!: Player;
   private rooms!: RoomDef[];
   private currentRoom!: number;
   private eventEngine!: EventEngine;
@@ -22,7 +22,7 @@ export class EventScene extends Phaser.Scene {
     super({ key: 'EventScene' });
   }
 
-  init(data: { player: PlayerState; rooms: RoomDef[]; currentRoom: number; forceTreasure?: boolean }): void {
+  init(data: { player: Player; rooms: RoomDef[]; currentRoom: number; forceTreasure?: boolean }): void {
     this.player = data.player;
     this.rooms = data.rooms;
     this.currentRoom = data.currentRoom;
@@ -60,13 +60,12 @@ export class EventScene extends Phaser.Scene {
       const takeBtn = this.add.rectangle(width / 2, 340, 180, 50, 0x339933).setInteractive({ useHandCursor: true });
       this.add.text(width / 2, 340, 'Take Item', { fontSize: '18px', color: '#fff' }).setOrigin(0.5);
       takeBtn.on('pointerdown', () => {
-        item.effect(this.player);
-        this.player.items.push(item);
+        this.player.addItem(item);
         this.leaveRoom();
       });
     } else {
       this.add.text(width / 2, 240, '+20 Gold (no new items!)', { fontSize: '18px', color: '#ffd700' }).setOrigin(0.5);
-      this.player.gold += 20;
+      this.player.addGold(20);
       const leaveBtn = this.add.rectangle(width / 2, 340, 180, 50, 0x339933).setInteractive({ useHandCursor: true });
       this.add.text(width / 2, 340, 'Continue', { fontSize: '18px', color: '#fff' }).setOrigin(0.5);
       leaveBtn.on('pointerdown', () => this.leaveRoom());
@@ -133,12 +132,16 @@ export class EventScene extends Phaser.Scene {
   private applyEventResult(result: import('../engine/event').EventResult, showImmediately = false): void {
     const { width } = this.scale;
 
-    this.player.gold += result.goldChange;
-    this.player.hp = Math.max(0, Math.min(this.player.maxHp, this.player.hp + result.hpChange));
+    this.player.addGold(result.goldChange);
+    if (result.hpChange > 0) {
+      this.player.heal(result.hpChange);
+    } else if (result.hpChange < 0) {
+      this.player.takeDamage(-result.hpChange);
+    }
 
     if (result.hpChange > 0 && result.itemGranted === 'ritual_hp') {
       this.player.maxHp += 5;
-      this.player.hp = Math.min(this.player.maxHp, this.player.hp + 5);
+      this.player.heal(5);
     }
     if (result.itemGranted === 'ritual_damage') {
       this.player.baseDamage += 2;
@@ -150,8 +153,7 @@ export class EventScene extends Phaser.Scene {
     if (result.itemGranted && result.itemGranted !== 'ritual_hp' && result.itemGranted !== 'ritual_damage') {
       const item = ITEMS.find(i => i.id === result.itemGranted);
       if (item && !this.player.items.find(i => i.id === item.id)) {
-        item.effect(this.player);
-        this.player.items.push(item);
+        this.player.addItem(item);
       }
     }
 

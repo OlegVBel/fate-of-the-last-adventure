@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PlayerState } from '../entities/player';
+import { Player } from '../entities/player';
 
 interface RoomDef {
   type: 'battle' | 'event' | 'treasure' | 'boss';
@@ -8,7 +8,7 @@ interface RoomDef {
 }
 
 export class MapScene extends Phaser.Scene {
-  private player!: PlayerState;
+  private player!: Player;
   private rooms!: RoomDef[];
   private currentRoom!: number;
 
@@ -16,7 +16,7 @@ export class MapScene extends Phaser.Scene {
     super({ key: 'MapScene' });
   }
 
-  init(data: { player: PlayerState; rooms?: RoomDef[]; currentRoom?: number }): void {
+  init(data: { player: Player; rooms?: RoomDef[]; currentRoom?: number }): void {
     this.player = data.player;
     if (data.rooms) {
       this.rooms = data.rooms;

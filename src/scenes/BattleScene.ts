@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { PlayerState } from '../entities/player';
-import { EnemyState, getNextAction } from '../entities/enemy';
+import { Player } from '../entities/player';
+import { Enemy } from '../entities/enemy';
 import { createEnemy } from '../content/enemies';
 import { CombatEngine } from '../engine/combat';
 import { DiceEngine } from '../engine/dice';
@@ -13,8 +13,8 @@ interface RoomDef {
 }
 
 export class BattleScene extends Phaser.Scene {
-  private player!: PlayerState;
-  private enemy!: EnemyState;
+  private player!: Player;
+  private enemy!: Enemy;
   private combatEngine!: CombatEngine;
   private diceEngine!: DiceEngine;
   private rooms!: RoomDef[];
@@ -39,7 +39,7 @@ export class BattleScene extends Phaser.Scene {
     super({ key: 'BattleScene' });
   }
 
-  init(data: { player: PlayerState; enemyType: string; rooms: RoomDef[]; currentRoom: number }): void {
+  init(data: { player: Player; enemyType: string; rooms: RoomDef[]; currentRoom: number }): void {
     this.player = data.player;
     this.enemy = createEnemy(data.enemyType ?? 'goblin');
     this.combatEngine = new CombatEngine();
@@ -132,7 +132,7 @@ export class BattleScene extends Phaser.Scene {
     this.playerBlockText.setText(this.combatEngine.isPlayerBlocking() ? '[BLOCKING]' : '');
     this.playerGoldText.setText(`Gold: ${this.player.gold}`);
     this.enemyHpText.setText(`HP: ${this.enemy.hp}/${this.enemy.maxHp}`);
-    const nextAction = getNextAction(this.enemy);
+    const nextAction = this.enemy.getNextAction();
     this.enemyActionText.setText(`Next: ${nextAction.toUpperCase()}`);
     this.turnText.setText(this.playerTurn ? 'Your Turn' : 'Enemy Turn');
     this.skillBtn.setFillStyle(this.player.diceUsed ? 0x444444 : 0x669933);
@@ -235,15 +235,14 @@ export class BattleScene extends Phaser.Scene {
 
     // Loot phase
     const goldReward = 5 + Math.floor(Math.random() * 11);
-    this.player.gold += goldReward;
+    this.player.addGold(goldReward);
     const lootRoll = this.diceEngine.rollD6(this.player);
     let itemReward = '';
 
     if (lootRoll >= 5) {
-      const item = this._pickLootItem();
+      const item = this.pickLootItem();
       if (item) {
-        item.effect(this.player);
-        this.player.items.push(item);
+        this.player.addItem(item);
         itemReward = `\nItem: ${item.name}`;
       }
     }
@@ -275,7 +274,7 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
-  private _pickLootItem() {
+  private pickLootItem() {
     const ownedIds = this.player.items.map(i => i.id);
     const available = ITEMS.filter(i => !ownedIds.includes(i.id));
     if (available.length === 0) return null;
