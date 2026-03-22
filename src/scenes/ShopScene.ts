@@ -65,8 +65,12 @@ export class ShopScene extends Phaser.Scene {
     // Filter out items already owned; pick random SHOP_SLOTS items
     const ownedIds = this.player.items.map(i => i.id);
     const available = ITEMS.filter(i => !ownedIds.includes(i.id));
-    const shuffled = available.sort(() => Math.random() - 0.5).slice(0, SHOP_SLOTS);
-    return shuffled.map(item => ({
+    // Fisher-Yates shuffle
+    for (let i = available.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [available[i], available[j]] = [available[j], available[i]];
+    }
+    return available.slice(0, SHOP_SLOTS).map(item => ({
       item,
       price: Math.ceil((ITEM_PRICES[item.id] ?? 12) * (1 + (this.player.level - 1) * 0.1)),
     }));
@@ -125,7 +129,7 @@ export class ShopScene extends Phaser.Scene {
     const btnY = height - 55;
     const continueBtn = this.add.rectangle(width / 2, btnY, 220, 48, 0x226622)
       .setInteractive({ useHandCursor: true });
-    const continueTxt = this.add.text(width / 2, btnY, btnLabel, {
+    this.add.text(width / 2, btnY, btnLabel, {
       fontSize: '18px', color: '#ffffff',
     }).setOrigin(0.5);
 
@@ -144,8 +148,6 @@ export class ShopScene extends Phaser.Scene {
         this.scene.start('MapScene', { player: this.player });
       }
     });
-
-    void continueTxt; // used via closure
   }
 
   private drawHealOption(width: number, cost: number, goldText: Phaser.GameObjects.Text): void {
@@ -227,7 +229,5 @@ export class ShopScene extends Phaser.Scene {
         card.setFillStyle(0x223322).setStrokeStyle(1, 0x44aa44);
       });
     }
-
-    void card;
   }
 }
