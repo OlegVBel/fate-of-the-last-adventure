@@ -7,6 +7,35 @@ interface RoomDef {
   enemyType?: string;
 }
 
+/** Fisher-Yates shuffle (in-place). */
+function shuffle<T>(arr: T[]): T[] {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Generate a randomised 7-room dungeon layout. */
+function generateRooms(): RoomDef[] {
+  const enemies = shuffle(['goblin', 'skeleton', 'orc', 'dark_mage']);
+
+  // Middle section: 3 battles + 1 event + 1 treasure → shuffle them
+  const middle: RoomDef[] = shuffle([
+    { type: 'battle', completed: false, enemyType: enemies[0] },
+    { type: 'battle', completed: false, enemyType: enemies[1] },
+    { type: 'battle', completed: false, enemyType: enemies[2] },
+    { type: 'event',   completed: false },
+    { type: 'treasure', completed: false },
+  ]);
+
+  return [
+    { type: 'battle', completed: false, enemyType: enemies[3] },
+    ...middle,
+    { type: 'boss', completed: false, enemyType: 'dragon' },
+  ];
+}
+
 export class MapScene extends Phaser.Scene {
   private player!: Player;
   private rooms!: RoomDef[];
@@ -22,15 +51,7 @@ export class MapScene extends Phaser.Scene {
       this.rooms = data.rooms;
       this.currentRoom = data.currentRoom ?? 0;
     } else {
-      this.rooms = [
-        { type: 'battle', completed: false, enemyType: 'goblin' },
-        { type: 'battle', completed: false, enemyType: 'skeleton' },
-        { type: 'event', completed: false },
-        { type: 'battle', completed: false, enemyType: 'orc' },
-        { type: 'treasure', completed: false },
-        { type: 'battle', completed: false, enemyType: 'dark_mage' },
-        { type: 'boss', completed: false, enemyType: 'dragon' },
-      ];
+      this.rooms = generateRooms();
       this.currentRoom = 0;
     }
   }
@@ -39,13 +60,15 @@ export class MapScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.cameras.main.setBackgroundColor('#1a1a2e');
 
-    this.add.text(width / 2, 30, 'Adventure Map', {
-      fontSize: '24px',
+    // Title + level
+    this.add.text(width / 2, 24, `Adventure Map — Level ${this.player.level}`, {
+      fontSize: '22px',
       color: '#e94560',
       fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    // Player stats
+    // Player stats panel (left side)
+    this.add.rectangle(110, 130, 210, 130, 0x16213e);
     this.add.text(20, 70, `${this.player.className}`, { fontSize: '16px', color: '#e94560' });
     this.add.text(20, 92, `HP: ${this.player.hp}/${this.player.maxHp}`, { fontSize: '14px', color: '#eeeeee' });
     this.add.text(20, 110, `Gold: ${this.player.gold}`, { fontSize: '14px', color: '#ffd700' });
@@ -53,44 +76,58 @@ export class MapScene extends Phaser.Scene {
 
     if (this.player.items.length > 0) {
       this.add.text(20, 148, `Items: ${this.player.items.map(i => i.name).join(', ')}`, {
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#88aaff',
-        wordWrap: { width: 200 },
+        wordWrap: { width: 210 },
       });
     }
 
-    const roomW = 80;
+    // Shop button (top-right)
+    const shopBtn = this.add.rectangle(width - 70, 40, 120, 36, 0x884400)
+      .setInteractive({ useHandCursor: true });
+    this.add.text(width - 70, 40, '🛒 Shop', { fontSize: '15px', color: '#ffd700' }).setOrigin(0.5);
+    shopBtn.on('pointerover', () => shopBtn.setFillStyle(0xaa5500));
+    shopBtn.on('pointerout', () => shopBtn.setFillStyle(0x884400));
+    shopBtn.on('pointerdown', () => {
+      this.scene.start('ShopScene', {
+        player: this.player,
+        rooms: this.rooms,
+        currentRoom: this.currentRoom,
+        fromMap: true,
+      });
+    });
+
     const totalRooms = this.rooms.length;
-    const spacing = (width - 80) / (totalRooms);
+    const roomW = 72;
+    const spacing = (width - 80) / totalRooms;
     const startX = 60;
-    const roomY = height / 2;
+    const roomY = height / 2 + 20;
 
     this.rooms.forEach((room, i) => {
       const x = startX + i * spacing;
 
       // Connecting line
       if (i < totalRooms - 1) {
-        this.add.rectangle(x + spacing / 2, roomY, spacing - roomW + 10, 4, 0x334466);
+        this.add.rectangle(x + spacing / 2, roomY, spacing - roomW + 8, 4, 0x334466);
       }
 
       const isCurrentRoom = i === this.currentRoom;
       const isCompleted = room.completed;
-      const isAccessible = i === this.currentRoom;
+      const isAccessible = i === this.currentRoom && !isCompleted;
 
       let color = 0x334466;
       if (isCompleted) color = 0x226622;
-      if (isCurrentRoom) color = 0xe94560;
+      if (isCurrentRoom && !isCompleted) color = 0xe94560;
 
-      const roomRect = this.add.rectangle(x, roomY, roomW, 60, color);
+      const roomRect = this.add.rectangle(x, roomY, roomW, 58, color);
 
-      if (isAccessible && !isCompleted) {
+      if (isAccessible) {
         roomRect.setInteractive({ useHandCursor: true });
         roomRect.on('pointerover', () => roomRect.setFillStyle(0xff8866));
-        roomRect.on('pointerout', () => roomRect.setFillStyle(isCurrentRoom ? 0xe94560 : color));
+        roomRect.on('pointerout', () => roomRect.setFillStyle(color));
         roomRect.on('pointerdown', () => this.enterRoom(i));
       }
 
-      // Room type label
       const typeLabels: Record<string, string> = {
         battle: '⚔️\nBattle',
         event: '?\nEvent',
@@ -98,20 +135,19 @@ export class MapScene extends Phaser.Scene {
         boss: '☠\nBoss',
       };
       this.add.text(x, roomY, typeLabels[room.type] ?? room.type, {
-        fontSize: '13px',
+        fontSize: '12px',
         color: isCompleted ? '#88bb88' : '#eeeeee',
         align: 'center',
       }).setOrigin(0.5);
 
-      // Room number
-      this.add.text(x, roomY + 42, `${i + 1}`, {
-        fontSize: '12px',
+      this.add.text(x, roomY + 38, `${i + 1}`, {
+        fontSize: '11px',
         color: '#888888',
       }).setOrigin(0.5);
     });
 
-    this.add.text(width / 2, height - 40, 'Click the highlighted room to enter', {
-      fontSize: '13px',
+    this.add.text(width / 2, height - 30, 'Click the highlighted room to enter • Shop button to spend gold', {
+      fontSize: '12px',
       color: '#555577',
     }).setOrigin(0.5);
   }

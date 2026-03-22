@@ -23,8 +23,9 @@ export class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     // New Game button
-    const btnBg = this.add.rectangle(width / 2, height / 2 + 60, 200, 50, 0xe94560).setInteractive({ useHandCursor: true });
-    const btnText = this.add.text(width / 2, height / 2 + 60, 'New Game', {
+    const btnBg = this.add.rectangle(width / 2, height / 2 + 40, 200, 50, 0xe94560)
+      .setInteractive({ useHandCursor: true });
+    this.add.text(width / 2, height / 2 + 40, 'New Game', {
       fontSize: '22px',
       color: '#ffffff',
     }).setOrigin(0.5);
