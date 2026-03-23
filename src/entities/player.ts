@@ -14,12 +14,15 @@ export class Player {
   dodgeBonus: number;
   hasElixir: boolean;
 
+  level: number;
+
   constructor(
     className: string,
     hp: number,
     maxHp: number,
     baseDamage: number,
     baseBlock: number,
+    level = 1,
   ) {
     this.className = className;
     this.hp = hp;
@@ -33,6 +36,7 @@ export class Player {
     this.luckyRingBonus = 0;
     this.dodgeBonus = 0;
     this.hasElixir = false;
+    this.level = level;
   }
 
   takeDamage(amount: number): void {
