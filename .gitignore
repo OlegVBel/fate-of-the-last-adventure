@@ -2,3 +2,8 @@ node_modules/
 dist/
 .vite/
 *.tsbuildinfo
+
+# Editors & local tooling
+.idea/
+.claude/
+.DS_Store
