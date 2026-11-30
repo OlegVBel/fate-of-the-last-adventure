@@ -193,10 +193,6 @@ A few details worth knowing:
 - **Event-driven combat.** The combat engine returns a list of events (hit, block, heal, status, death, summon) and the battle scene simply plays them back as animations.
 - **Sprites as text.** Every character and icon is a small grid of letters in `src/gfx/sprites.ts`, turned into textures with an automatic outline at startup.
 
-## 🤝 Contributing
-
-This is a personal project. Bug reports and ideas are welcome in [Issues](https://github.com/OlegVBel/fate-of-the-last-adventure/issues), but pull requests are not accepted. You are free to fork it and make it your own under the license below.
-
 ## 📜 License
 
 [MIT](LICENSE) © 2026 Oleg Bilous
